@@ -4,9 +4,11 @@ __pycache__/
 *.egg-info/
 .DS_Store
 .idea/
+.obsidian/
 
 # Keep the checkpoints gitignored for now given they are course sensitive material
 checkpoint_*/
+00_syllabus.pdf
 
 # Local instructions for Claude Code
 CLAUDE.md
