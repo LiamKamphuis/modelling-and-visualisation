@@ -5,6 +5,7 @@ __pycache__/
 .DS_Store
 .idea/
 .obsidian/
+.gitignore
 
 # Keep the checkpoints gitignored for now given they are course sensitive material
 checkpoint_*/
