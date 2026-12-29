@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phys-engine"
+version = "0.1.0"
+description = "Modular physics and statistical simulation engine"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.9", "numba>=0.61"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+jax = ["jax", "numpyro"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phys_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

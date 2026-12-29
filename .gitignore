@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+.DS_Store
+.idea/
+
+# Keep the checkpoints gitignored for now given they are course sensitive material
+checkpoint_*/
+
+# Local instructions for Claude Code
+CLAUDE.md
