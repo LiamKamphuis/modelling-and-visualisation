@@ -28,7 +28,7 @@ class SeparableHamiltonian(Protocol):
         ...
 
 
-class QuantumWavepacketSystem(Protocol):
+class WavefunctionSystem(Protocol):
     """H = -hbar^2 / (2 m) * laplacian + V(x)."""
 
     @property
@@ -43,7 +43,7 @@ class QuantumWavepacketSystem(Protocol):
 
 
 class Integrator(Protocol):
-    """Advances ``state`` by ``dt`` in place. The runner, not the stepper, sets ``state.t``."""
+    """Advances ``state`` by ``dt`` in place. The runner (not stepper) sets ``state.t``."""
 
     def step(self, state: Any, system: Any, dt: float) -> None: ...
 
@@ -66,6 +66,6 @@ __all__ = [
     "EnergyObservable",
     "Integrator",
     "Observer",
-    "QuantumWavepacketSystem",
+    "WavefunctionSystem",
     "SeparableHamiltonian",
 ]
