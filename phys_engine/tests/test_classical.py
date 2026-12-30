@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from phys_engine.core.state import PhaseSpaceState
-from phys_engine.integrators.symplectic import SymplecticEuler, VelocityVerlet
+from phys_engine.integrators.symplectic import PositionVerlet, SymplecticEuler, VelocityVerlet
 from phys_engine.observables.energy import fractional_drift, total_energy
 from phys_engine.runner import EnergyMonitor, run
 from phys_engine.systems.classical import HarmonicOscillator, LennardJones, NBodyGravity
@@ -20,7 +20,7 @@ SYSTEMS = [
 Q = np.array([[0.2, 0.3, 0.1], [5.1, 0.2, 0.4], [0.5, 1.6, 0.3]])
 
 
-@pytest.mark.parametrize("stepper", [SymplecticEuler(), VelocityVerlet()])
+@pytest.mark.parametrize("stepper", [SymplecticEuler(), VelocityVerlet(), PositionVerlet()])
 def test_energy_error_is_bounded(stepper):
     """Over 20,000 steps the error oscillates; it does not grow."""
     state = PhaseSpaceState(np.array([[1.0]]), np.array([[0.0]]))
@@ -31,7 +31,7 @@ def test_energy_error_is_bounded(stepper):
     assert error[-2000:].max() == pytest.approx(error[:2000].max(), rel=0.01)
 
 
-@pytest.mark.parametrize("stepper, order", [(SymplecticEuler(), 1), (VelocityVerlet(), 2)])
+@pytest.mark.parametrize("stepper, order", [(SymplecticEuler(), 1), (VelocityVerlet(), 2), (PositionVerlet(), 2)])
 def test_convergence_order(stepper, order):
     """Halving dt divides the error against q = cos(omega t) by 2^order."""
     omega = np.sqrt(1.0 / M[0, 0])
