@@ -60,3 +60,11 @@ def test_pair_forces_sum_to_zero(system):
     """Newton's third law, so total momentum is conserved."""
     force = system.force(Q)
     np.testing.assert_allclose(force.sum(axis=0), 0.0, atol=1e-12 * np.abs(force).max())
+
+
+def test_mass_defaults_to_one_for_every_particle():
+    p = np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    a, b = HarmonicOscillator(k=1.0), HarmonicOscillator(k=1.0)
+    assert np.array_equal(a.velocity(p), p)
+    assert a.kinetic_energy(p) == pytest.approx(0.5 * np.sum(p**2))
+    assert a.mass is not b.mass

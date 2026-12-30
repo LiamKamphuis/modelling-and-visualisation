@@ -29,10 +29,10 @@ class SeparableHamiltonian(Protocol):
 
 
 class WavefunctionSystem(Protocol):
-    """H = -hbar^2 / (2 m) * laplacian + V(x)."""
+    """H = -hbar^2 / (2 m) * laplacian + V(x).
 
-    @property
-    def hbar(self) -> float: ...
+    Units: hbar = 1 throughout
+    """
 
     @property
     def mass(self) -> float: ...

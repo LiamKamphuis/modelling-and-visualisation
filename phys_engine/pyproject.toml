@@ -7,7 +7,7 @@ name = "phys-engine"
 version = "0.1.0"
 description = "Modular physics and statistical simulation engine"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.9", "numba>=0.61"]
+dependencies = ["numpy>=2.0", "scipy>=1.15", "matplotlib>=3.9", "numba>=0.61"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
