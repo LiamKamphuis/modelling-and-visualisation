@@ -3,12 +3,12 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from phys_engine.core.state import PhaseSpaceState, TrajectoryBuffer
-from phys_engine.integrators.symplectic import VelocityVerlet
-from phys_engine.observables.energy import fractional_drift, total_energy
+from phys_engine.core import PhaseSpaceState, TrajectoryBuffer
+from phys_engine.integrators import VelocityVerlet
+from phys_engine.observables import fractional_drift, total_energy
 from phys_engine.runner import EnergyMonitor, TrajectoryRecorder, run
-from phys_engine.systems.classical import HarmonicOscillator
-from phys_engine.vis.phase_space import plot_energy_drift, plot_phase_portrait
+from phys_engine.systems import HarmonicOscillator
+from phys_engine.vis import plot_energy_drift, plot_phase_portrait
 
 # Reduced units: mass = k = 1, so the period is 2 pi.
 DT = 0.05
