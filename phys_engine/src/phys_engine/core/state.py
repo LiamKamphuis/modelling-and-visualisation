@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 
 import numpy as np
+from scipy.fft import fftfreq
 
 
 @dataclass
@@ -57,6 +59,18 @@ class WavefunctionGrid:
     def cell_volume(self) -> float:
         """dx in 1D, dx*dy in 2D: the weight of one point in an integral."""
         return float(np.prod(self.spacing))
+
+    @cached_property
+    def k_axes(self) -> tuple[np.ndarray, ...]:
+        """Wavenumber along axes in FFT order"""
+        return tuple(
+            2 * np.pi * fftfreq(len(a), dx) for a, dx in zip(self.axes, self.spacing)
+        )
+
+    @cached_property
+    def k_squared(self) -> np.ndarray:
+        """|k|^2 on grid, same shape as psi, FFT order"""
+        return np.sum(np.square(np.meshgrid(*self.k_axes, indexing="ij")), axis=0)
 
     def arrays(self) -> dict[str, np.ndarray]:
         return {"psi": self.psi}

@@ -16,7 +16,8 @@ class HarmonicWell:
     omega: float
 
     def potential(self, axes: tuple[np.ndarray, ...]) -> np.ndarray:
-        raise NotImplementedError("HarmonicWell.potential")
+        r_squared = np.sum(np.square(np.meshgrid(*axes, indexing="ij")), axis=0)
+        return 0.5 * self.mass * self.omega**2 * r_squared
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,7 @@ class RectangularBarrier:
     width: float
 
     def potential(self, axes: tuple[np.ndarray, ...]) -> np.ndarray:
-        raise NotImplementedError("RectangularBarrier.potential")
+        return np.where(np.abs(axes[0]) < self.width / 2, self.height, 0.0)
 
 
 def gaussian_wavepacket(x: np.ndarray, x0: float, k0: float, sigma: float) -> np.ndarray:
@@ -37,4 +38,4 @@ def gaussian_wavepacket(x: np.ndarray, x0: float, k0: float, sigma: float) -> np
 
     sigma is the standard deviation of |psi|^2, not of psi.
     """
-    raise NotImplementedError("gaussian_wavepacket")
+    return (2 * np.pi * sigma**2) ** (-1 / 4) * np.exp(-(x - x0)**2 / (4 * sigma**2) + 1j * k0 * x)

@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from scipy.fft import fftn, ifftn
+
+import numpy as np
 
 from phys_engine.core.protocols import WavefunctionSystem
 from phys_engine.core.state import WavefunctionGrid
+from phys_engine.observables.quantum import norm
 
 
 @dataclass(frozen=True)
@@ -18,7 +22,13 @@ class SplitOperator:
     """
 
     def step(self, state: WavefunctionGrid, system: WavefunctionSystem, dt: float) -> None:
-        raise NotImplementedError("SplitOperator.step")
+        V = system.potential(state.axes)
+        half_potential_propagator = np.exp(-0.5j * V * dt / system.hbar)
+        kinetic_propagator = np.exp(-0.5j * system.hbar * state.k_squared * dt / system.mass)
+
+        state.psi *= half_potential_propagator
+        state.psi[:] = ifftn(kinetic_propagator * fftn(state.psi))
+        state.psi *= half_potential_propagator
 
 
 @dataclass(frozen=True)
@@ -30,4 +40,12 @@ class ImaginaryTimeStepper:
     """
 
     def step(self, state: WavefunctionGrid, system: WavefunctionSystem, dt: float) -> None:
-        raise NotImplementedError("ImaginaryTimeStepper.step")
+        V = system.potential(state.axes)
+        half_potential_propagator = np.exp(-0.5 * V * dt / system.hbar)
+        kinetic_propagator = np.exp(-0.5 * system.hbar * state.k_squared * dt / system.mass)
+
+        state.psi *= half_potential_propagator
+        state.psi[:] = ifftn(kinetic_propagator * fftn(state.psi))
+        state.psi *= half_potential_propagator
+
+        state.psi /= np.sqrt(norm(state))
