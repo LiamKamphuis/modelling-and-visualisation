@@ -38,7 +38,7 @@ class WavefunctionSystem(Protocol):
     def mass(self) -> float: ...
 
     def potential(self, axes: tuple[np.ndarray, ...]) -> np.ndarray:
-        """V on the grid, with the same shape as psi."""
+        """V on the grid, broadcastable against psi."""
         ...
 
 

@@ -1,3 +1,5 @@
+"""Fixed-step solver for y' = f(t, y), for problems that are not Hamiltonian systems."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -10,6 +12,10 @@ RightHandSide = Callable[[float, np.ndarray], np.ndarray]
 def solve_rk4(
     f: RightHandSide, y0: np.ndarray, t_span: tuple[float, float], n_steps: int
 ) -> tuple[np.ndarray, np.ndarray]:
+    """Classic fourth-order Runge-Kutta. Returns t, shape (n_steps + 1,), and y, shape (n_steps + 1, *y0.shape).
+
+    Energy drifts over long runs, so prefer VelocityVerlet for oscillators and orbits.
+    """
     dt = (t_span[1] - t_span[0]) / n_steps
     t = np.linspace(t_span[0], t_span[1], n_steps + 1)
     dtype = np.result_type(y0, f(t[0], y0), np.float64)  # complex if either y0 or f is

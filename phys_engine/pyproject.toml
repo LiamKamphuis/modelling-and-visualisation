@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=2.0", "scipy>=1.15", "matplotlib>=3.9", "numba>=0.61"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.9"]
 gui = ["PySide6-Essentials>=6.10"]
 jax = ["jax", "numpyro"]
 
@@ -19,3 +19,10 @@ packages = ["src/phys_engine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E741"]  # l is the angular momentum quantum number

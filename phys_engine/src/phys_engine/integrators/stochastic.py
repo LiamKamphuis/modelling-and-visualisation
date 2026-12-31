@@ -9,10 +9,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from phys_engine.observables.energy import total_energy
 from phys_engine.core.protocols import Integrator
 from phys_engine.core.state import PhaseSpaceState
 from phys_engine.core.systems import NewtonianSystem
+from phys_engine.observables.energy import total_energy
 
 
 @dataclass(frozen=True)

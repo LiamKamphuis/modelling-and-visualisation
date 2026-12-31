@@ -1,3 +1,5 @@
+"""Building blocks for systems: shared classical kinetics, and H acting on a grid."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -5,8 +7,8 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
-from phys_engine.core.protocols import WavefunctionSystem
 from phys_engine.core.grids import SphereGrid, WavefunctionGrid
+from phys_engine.core.protocols import WavefunctionSystem
 
 
 @dataclass(frozen=True)
@@ -40,8 +42,9 @@ class GridHamiltonian:
     grid: WavefunctionGrid
 
     def apply(self, psi: np.ndarray) -> np.ndarray:
-        """H psi = IFFT[k^2 / (2 m) FFT[psi]] + V psi."""
-        kinetic = self.grid.to_real_space(0.5 *self.grid.k_squared / self.system.mass * self.grid.to_k_space(psi))
+        """H psi = T^-1[k^2 / (2 m) T[psi]] + V psi, where T is the grid's transform."""
+        kinetic_k = 0.5 * self.grid.k_squared / self.system.mass * self.grid.to_k_space(psi)
+        kinetic = self.grid.to_real_space(kinetic_k)
         return kinetic + self.system.potential(self.grid.axes) * psi
 
     def as_linear_operator(self) -> LinearOperator:

@@ -1,3 +1,5 @@
+"""Damped and driven motion against the exact linear response."""
+
 import numpy as np
 import pytest
 

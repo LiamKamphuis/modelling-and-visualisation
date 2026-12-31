@@ -17,8 +17,16 @@ dt : float
 Choosing a classical stepper:
 
 - VelocityVerlet: constant energy. The usual default.
-- LangevinBAOAB: constant temperature.
+- PositionVerlet: the same accuracy, with one force call per step instead of two.
 - SymplecticEuler: first order, mainly for comparison with VelocityVerlet.
+- DampedDrivenVerlet: friction and a time-dependent force.
+- LangevinBAOAB: constant temperature, as a trajectory in time.
+- HybridMonteCarlo: constant temperature, as samples only; successive states are not a trajectory.
+
+Quantum steppers:
+
+- SplitOperator: evolution in real time.
+- ImaginaryTimeStepper: relaxes psi to the ground state.
 """
 
 from phys_engine.integrators.driven import DampedDrivenVerlet

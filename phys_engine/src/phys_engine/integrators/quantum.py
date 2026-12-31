@@ -1,4 +1,4 @@
-"""Split-step Fourier steppers for the time-dependent Schrodinger equation."""
+"""Split-step steppers for the time-dependent Schrodinger equation."""
 
 from __future__ import annotations
 
@@ -6,13 +6,14 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from phys_engine.core.protocols import WavefunctionSystem
 from phys_engine.core.grids import WavefunctionGrid
+from phys_engine.core.protocols import WavefunctionSystem
 from phys_engine.observables.quantum import norm
 
 
 @dataclass(frozen=True)
 class _StrangSplitting:
+    """Half potential, full kinetic, half potential. Propagators are kept until an input changes."""
 
     _cache: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
@@ -47,9 +48,9 @@ class _StrangSplitting:
 class SplitOperator(_StrangSplitting):
     """Strang splitting, second order in dt and unitary.
 
-    psi <- exp(-i V dt / 2 hbar) IFFT[ exp(-i hbar k^2 dt / 2 m) FFT[ exp(-i V dt / 2 hbar) psi ] ]
+    psi <- exp(-i V dt / 2 hbar) T^-1[ exp(-i hbar k^2 dt / 2 m) T[ exp(-i V dt / 2 hbar) psi ] ]
 
-    k comes from 2 pi * numpy.fft.fftfreq(n, dx), in FFT order.
+    T and k^2 come from the grid: the FFT on a PeriodicGrid, a sine transform on a RadialGrid.
     """
 
     def step(self, state: WavefunctionGrid, system: WavefunctionSystem, dt: float) -> None:

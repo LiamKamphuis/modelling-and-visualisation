@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from phys_engine.core.state import PhaseSpaceState
-from phys_engine.integrators.stochastic import LangevinBAOAB, HybridMonteCarlo
+from phys_engine.integrators.stochastic import HybridMonteCarlo, LangevinBAOAB
 from phys_engine.integrators.symplectic import VelocityVerlet
 from phys_engine.runner import run
 from phys_engine.systems.classical import HarmonicOscillator

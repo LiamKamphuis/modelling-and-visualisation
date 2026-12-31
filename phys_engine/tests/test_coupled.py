@@ -1,3 +1,5 @@
+"""Coupled oscillators against exact forces, energies and normal modes."""
+
 import numpy as np
 import pytest
 

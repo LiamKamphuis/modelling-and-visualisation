@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from numba import njit
 
 import numpy as np
+from numba import njit
 
 from phys_engine.core.systems import NewtonianSystem
 

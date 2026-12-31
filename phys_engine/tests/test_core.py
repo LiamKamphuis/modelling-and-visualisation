@@ -1,4 +1,4 @@
-"""The parts that already work: containers, runner, observers."""
+"""State containers, runner and observers."""
 
 import numpy as np
 import pytest

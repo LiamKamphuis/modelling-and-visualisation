@@ -1,3 +1,5 @@
+"""Order and dtype of the RK4 solver."""
+
 import numpy as np
 import pytest
 

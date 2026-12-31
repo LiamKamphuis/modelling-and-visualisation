@@ -1,3 +1,5 @@
+"""Stepper for damped, driven motion."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -11,6 +13,14 @@ from phys_engine.core.state import PhaseSpaceState
 
 @dataclass(frozen=True)
 class DampedDrivenVerlet:
+    """Second order: dq/dt = p / m, dp/dt = F(q) - gamma p + drive(q, t).
+
+    gamma >= 0 is a rate, in 1/time, and its decay is applied exactly. ``drive(q, t)`` returns a
+    force with the shape of q. Equals VelocityVerlet when both are zero.
+
+    The drive reads ``state.t``, which ``run`` updates; when calling ``step`` directly, advance it yourself.
+    """
+
     gamma: float
     drive: Callable[[np.ndarray, float], np.ndarray]
 

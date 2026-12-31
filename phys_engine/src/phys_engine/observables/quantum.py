@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from phys_engine.core.protocols import WavefunctionSystem
 from phys_engine.core.grids import PeriodicGrid, WavefunctionGrid
+from phys_engine.core.protocols import WavefunctionSystem
 
 
 def norm(state: WavefunctionGrid) -> float:
