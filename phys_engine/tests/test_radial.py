@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.linalg import eigh
 
-from phys_engine.core import GridHamiltonian, RadialGrid, WavefunctionGrid
+from phys_engine.core import GridHamiltonian, PeriodicGrid, RadialGrid
 from phys_engine.integrators.quantum import SplitOperator
 from phys_engine.observables.quantum import expectation_p, norm
 from phys_engine.runner import run
@@ -79,7 +79,7 @@ def test_reused_stepper_notices_a_change_of_grid_type():
     radial = radial_grid(20.0, 200, lambda r: r * np.exp(-r))
     fresh = radial.copy()
     reused = SplitOperator()
-    reused.step(WavefunctionGrid(radial.psi.copy(), radial.axes), system, 0.1)
+    reused.step(PeriodicGrid(radial.psi.copy(), radial.axes), system, 0.1)
     reused.step(radial, system, 0.1)
     SplitOperator().step(fresh, system, 0.1)
     assert np.array_equal(radial.psi, fresh.psi)

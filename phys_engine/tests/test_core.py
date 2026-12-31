@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from phys_engine.core.state import PhaseSpaceState, TrajectoryBuffer, WavefunctionGrid
+from phys_engine.core.grids import PeriodicGrid
+from phys_engine.core.state import PhaseSpaceState, TrajectoryBuffer
 from phys_engine.runner import EnergyMonitor, TrajectoryRecorder, run
 
 
@@ -39,10 +40,10 @@ def test_states_reject_bad_input():
     with pytest.raises(TypeError):
         PhaseSpaceState(np.zeros((2, 1), int), np.zeros((2, 1), int))
     with pytest.raises(ValueError):
-        WavefunctionGrid(np.zeros(3, complex), (np.array([0.0, 1.0, 3.0]),))
+        PeriodicGrid(np.zeros(3, complex), (np.array([0.0, 1.0, 3.0]),))
 
 
 def test_grid_cell_volume_2d():
     x, y = np.linspace(0, 1, 10, endpoint=False), np.linspace(0, 1, 5, endpoint=False)
-    grid = WavefunctionGrid(np.zeros((10, 5), complex), (x, y))
+    grid = PeriodicGrid(np.zeros((10, 5), complex), (x, y))
     assert grid.cell_volume == pytest.approx(0.1 * 0.2)

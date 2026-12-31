@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from phys_engine.core.protocols import WavefunctionSystem
-from phys_engine.core.state import WavefunctionGrid
+from phys_engine.core.grids import WavefunctionGrid
 from phys_engine.observables.quantum import norm
 
 

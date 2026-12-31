@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from phys_engine.core.protocols import WavefunctionSystem
-from phys_engine.core.state import RadialGrid, SphereGrid, WavefunctionGrid
+from phys_engine.core.grids import PeriodicGrid, WavefunctionGrid
 
 
 def norm(state: WavefunctionGrid) -> float:
@@ -22,7 +22,7 @@ def expectation_x(state: WavefunctionGrid) -> np.ndarray:
 
 def expectation_p(state: WavefunctionGrid) -> np.ndarray:
     """<p> along each axis, shape (d,), computed in k space."""
-    if isinstance(state, (RadialGrid, SphereGrid)):
+    if not isinstance(state, PeriodicGrid):
         raise TypeError(f"expectation_p needs plane waves, which a {type(state).__name__} does not use")
     density = np.abs(state.to_k_space(state.psi)) ** 2
     momenta = np.array(np.meshgrid(*state.k_axes, indexing="ij"))

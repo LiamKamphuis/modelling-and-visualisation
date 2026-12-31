@@ -6,7 +6,7 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
 from phys_engine.core.protocols import WavefunctionSystem
-from phys_engine.core.state import WavefunctionGrid
+from phys_engine.core.grids import SphereGrid, WavefunctionGrid
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,8 @@ class GridHamiltonian:
 
     def as_linear_operator(self) -> LinearOperator:
         """H acting on flattened psi, for eigsh."""
+        if isinstance(self.grid, SphereGrid):
+            raise TypeError("eigsh needs a symmetric matrix, but the cells of a SphereGrid differ in size")
         shape, size = self.grid.psi.shape, self.grid.psi.size
 
         def matvec(v: np.ndarray) -> np.ndarray:

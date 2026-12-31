@@ -1,5 +1,6 @@
 """State containers and the protocols that connect the engine."""
 
+from phys_engine.core.grids import PeriodicGrid, RadialGrid, SphereGrid, WavefunctionGrid, sphere_axes
 from phys_engine.core.protocols import (
     EnergyObservable,
     Integrator,
@@ -7,14 +8,7 @@ from phys_engine.core.protocols import (
     SeparableHamiltonian,
     WavefunctionSystem,
 )
-from phys_engine.core.state import (
-    PhaseSpaceState,
-    RadialGrid,
-    SphereGrid,
-    TrajectoryBuffer,
-    WavefunctionGrid,
-    sphere_axes,
-)
+from phys_engine.core.state import PhaseSpaceState, TrajectoryBuffer
 from phys_engine.core.systems import GridHamiltonian, NewtonianSystem
 
 __all__ = [
@@ -23,6 +17,7 @@ __all__ = [
     "Integrator",
     "NewtonianSystem",
     "Observer",
+    "PeriodicGrid",
     "PhaseSpaceState",
     "RadialGrid",
     "SeparableHamiltonian",

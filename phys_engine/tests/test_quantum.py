@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from phys_engine.core.state import WavefunctionGrid
+from phys_engine.core.grids import PeriodicGrid
 from phys_engine.integrators.quantum import ImaginaryTimeStepper, SplitOperator
 from phys_engine.observables.quantum import energy_expectation, expectation_p, expectation_x, norm
 from phys_engine.runner import run
@@ -14,7 +14,7 @@ WELL = HarmonicWell(mass=1.0, omega=1.0)
 
 
 def test_norm_is_conserved():
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=-5.0, k0=2.0, sigma=1.0), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=-5.0, k0=2.0, sigma=1.0), (X,))
     barrier = RectangularBarrier(mass=1.0, height=2.5, width=1.0)
     run(state, barrier, SplitOperator(), dt=0.005, n_steps=1000, observers=[])
     assert norm(state) == pytest.approx(1.0, abs=1e-12)
@@ -22,14 +22,14 @@ def test_norm_is_conserved():
 
 def test_coherent_state_follows_classical_motion():
     """In a harmonic well <x> = x0 cos(t) and <p> = -x0 sin(t)."""
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=3.0, k0=0.0, sigma=np.sqrt(0.5)), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=3.0, k0=0.0, sigma=np.sqrt(0.5)), (X,))
     run(state, WELL, SplitOperator(), dt=0.001, n_steps=1000, observers=[])
     assert expectation_x(state)[0] == pytest.approx(3 * np.cos(1.0), abs=1e-5)
     assert expectation_p(state)[0] == pytest.approx(-3 * np.sin(1.0), abs=1e-5)
 
 
 def test_imaginary_time_finds_ground_state():
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=1.0, k0=0.0, sigma=2.0), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=1.0, k0=0.0, sigma=2.0), (X,))
     run(state, WELL, ImaginaryTimeStepper(), dt=0.01, n_steps=2000, observers=[])
     assert energy_expectation(state, WELL) == pytest.approx(0.5, abs=1e-4)
 
@@ -41,7 +41,7 @@ Y = np.linspace(-10, 10, 128, endpoint=False)
 
 def packet_2d(x0, y0, kx, ky, sigma):
     psi = np.outer(gaussian_wavepacket(X, x0, kx, sigma), gaussian_wavepacket(Y, y0, ky, sigma))
-    return WavefunctionGrid(psi, (X, Y))
+    return PeriodicGrid(psi, (X, Y))
 
 
 def test_barrier_is_high_inside_and_zero_outside():
@@ -57,7 +57,7 @@ def test_well_sums_over_axes():
 
 
 def test_wavepacket_has_requested_centre_width_and_momentum():
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=-5.0, k0=2.0, sigma=1.5), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=-5.0, k0=2.0, sigma=1.5), (X,))
     variance = np.sum((X + 5.0) ** 2 * np.abs(state.psi) ** 2) * state.cell_volume
     assert norm(state) == pytest.approx(1.0)
     assert expectation_x(state) == pytest.approx([-5.0])
@@ -90,7 +90,7 @@ def test_coherent_state_in_2d_with_non_unit_constants():
 
 
 def test_ground_state_energy_with_non_unit_constants():
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=1.0, k0=0.0, sigma=2.0), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=1.0, k0=0.0, sigma=2.0), (X,))
     run(state, ODD_WELL, ImaginaryTimeStepper(), dt=0.01, n_steps=2000, observers=[])
     assert norm(state) == pytest.approx(1.0)
     assert energy_expectation(state, ODD_WELL) == pytest.approx(0.5 * 1.5, abs=1e-4)
@@ -100,7 +100,7 @@ def test_split_operator_is_second_order():
     """Halving dt should cut the error in <x> by about four."""
 
     def error(n_steps):
-        state = WavefunctionGrid(gaussian_wavepacket(X, x0=3.0, k0=0.0, sigma=np.sqrt(0.5)), (X,))
+        state = PeriodicGrid(gaussian_wavepacket(X, x0=3.0, k0=0.0, sigma=np.sqrt(0.5)), (X,))
         run(state, WELL, SplitOperator(), dt=1.0 / n_steps, n_steps=n_steps, observers=[])
         return abs(expectation_x(state)[0] - 3 * np.cos(1.0))
 
@@ -115,7 +115,7 @@ def test_reused_stepper_matches_a_fresh_one(Stepper):
     for x, system, dt in [
         (X, WELL, 0.01), (X, WELL, 0.02), (X, ODD_WELL, 0.02), (wide, ODD_WELL, 0.02), (X, WELL, 0.01),
     ]:
-        a = WavefunctionGrid(gaussian_wavepacket(x, x0=1.0, k0=1.0, sigma=1.0), (x,))
+        a = PeriodicGrid(gaussian_wavepacket(x, x0=1.0, k0=1.0, sigma=1.0), (x,))
         b = a.copy()
         reused.step(a, system, dt)
         Stepper().step(b, system, dt)
@@ -128,7 +128,7 @@ def test_mass_defaults_to_one():
 
 
 def test_stepper_survives_a_failed_step():
-    state = WavefunctionGrid(gaussian_wavepacket(X, x0=0.0, k0=0.0, sigma=1.0), (X,))
+    state = PeriodicGrid(gaussian_wavepacket(X, x0=0.0, k0=0.0, sigma=1.0), (X,))
     stepper = SplitOperator()
     with pytest.raises(TypeError):
         stepper.step(state, RectangularBarrier(height=1.0, width=1.0, mass="heavy"), 0.01)

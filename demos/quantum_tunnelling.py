@@ -13,7 +13,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 
-from phys_engine.core.state import TrajectoryBuffer, WavefunctionGrid
+from phys_engine.core.grids import PeriodicGrid
+from phys_engine.core.state import TrajectoryBuffer
 from phys_engine.integrators.quantum import SplitOperator
 from phys_engine.runner import TrajectoryRecorder, run
 from phys_engine.systems.quantum import RectangularBarrier, gaussian_wavepacket
@@ -28,7 +29,7 @@ X0, K0, SIGMA = -20.0, 2.0, 3.0
 dx = 0.05
 x = -50 + dx * (np.arange(2000) + 0.5)
 barrier = RectangularBarrier(mass=1.0, height=2.5, width=1.0)
-state = WavefunctionGrid(gaussian_wavepacket(x, X0, K0, SIGMA), (x,))
+state = PeriodicGrid(gaussian_wavepacket(x, X0, K0, SIGMA), (x,))
 buffer = TrajectoryBuffer.allocate(state, n_frames=N_STEPS // EVERY + 1)
 run(state, barrier, SplitOperator(), DT, N_STEPS, [TrajectoryRecorder(buffer, EVERY)])
 
