@@ -1,4 +1,4 @@
-"""Energy and pressure of classical states."""
+"""Energy of classical states."""
 
 from __future__ import annotations
 
@@ -18,8 +18,3 @@ def fractional_drift(energies: np.ndarray) -> np.ndarray:
     if energies[0] == 0:
         raise ValueError("E(0) is zero, fractional drift is undefined.")
     return (energies - energies[0]) / np.abs(energies[0])
-
-
-def virial_pressure(kinetic: float, virial: float, volume: float, dim: int) -> float:
-    """P = (2 K + W) / (d V), where W = sum_{i<j} r_ij . F_ij."""
-    raise NotImplementedError("virial_pressure")
