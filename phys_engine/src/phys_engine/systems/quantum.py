@@ -53,7 +53,7 @@ class QuantumRotor:
     """
 
     inertia: float = field(default=1.0, kw_only=True)
-    strength: float
+    strength: float = 0.0
 
     @property
     def mass(self) -> float:
