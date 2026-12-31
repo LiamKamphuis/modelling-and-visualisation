@@ -20,11 +20,20 @@ class _StrangSplitting:
         self, state: WavefunctionGrid, system: WavefunctionSystem, tau: complex
     ) -> tuple[np.ndarray, np.ndarray]:
         c = self._cache
-        if not c or c["system"] is not system or c["axes"] is not state.axes or c["tau"] != tau:
-            V = system.potential(state.axes)
-            c["half_potential"] = np.exp(-0.5 * V * tau)
-            c["kinetic"] = np.exp(-0.5 * state.k_squared * tau / system.mass)
-            c["system"], c["axes"], c["tau"] = system, state.axes, tau
+        if (
+            not c
+            or c["system"] is not system
+            or c["grid_type"] is not type(state)
+            or c["axes"] is not state.axes
+            or c["tau"] != tau
+        ):
+            half_potential = np.exp(-0.5 * system.potential(state.axes) * tau)
+            kinetic = np.exp(-0.5 * state.k_squared * tau / system.mass)
+            # Store everything at once, so that an error above cannot leave a half-filled cache.
+            c.update(
+                system=system, grid_type=type(state), axes=state.axes, tau=tau,
+                half_potential=half_potential, kinetic=kinetic,
+            )
         return c["half_potential"], c["kinetic"]
 
     def _propagate(self, state: WavefunctionGrid, system: WavefunctionSystem, tau: complex) -> None:

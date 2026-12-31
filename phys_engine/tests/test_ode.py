@@ -15,3 +15,9 @@ def test_rk4_is_fourth_order():
         assert t.shape == (n + 1,) and y.shape == (n + 1, 1)
         errors.append(abs(y[-1, 0] - np.exp(-1.0)))
     assert np.log2(errors[0] / errors[1]) == pytest.approx(4, abs=0.2)
+
+
+@pytest.mark.parametrize("y0", [np.array([1.0 + 0.0j]), np.array([1.0])])
+def test_rk4_keeps_complex_values(y0):
+    _, y = solve_rk4(lambda t, y: -1j * y, y0, (0.0, 1.0), 100)
+    assert y[-1, 0] == pytest.approx(np.exp(-1j))

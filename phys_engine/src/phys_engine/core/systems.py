@@ -18,6 +18,10 @@ class NewtonianSystem:
 
     mass: np.ndarray = field(default_factory=lambda: np.array([[1.0]]), kw_only=True)
 
+    def __post_init__(self) -> None:
+        if np.ndim(self.mass) != 2 or np.shape(self.mass)[1] != 1:
+            raise ValueError(f"mass must have shape (N, 1) or (1, 1), got {np.shape(self.mass)}")
+
     def kinetic_energy(self, p: np.ndarray) -> float:
         return 0.5 * np.sum(p**2 / self.mass)
 

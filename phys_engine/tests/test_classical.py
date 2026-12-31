@@ -68,3 +68,10 @@ def test_mass_defaults_to_one_for_every_particle():
     assert np.array_equal(a.velocity(p), p)
     assert a.kinetic_energy(p) == pytest.approx(0.5 * np.sum(p**2))
     assert a.mass is not b.mass
+
+
+@pytest.mark.parametrize("mass", [2.0, np.ones(3), np.ones((1, 3))])
+def test_mass_must_be_a_column(mass):
+    """Shape (3,) would otherwise act per dimension instead of per particle."""
+    with pytest.raises(ValueError):
+        HarmonicOscillator(mass=mass, k=1.0)

@@ -125,3 +125,12 @@ def test_reused_stepper_matches_a_fresh_one(Stepper):
 def test_mass_defaults_to_one():
     assert HarmonicWell(omega=1.0) == WELL
     assert RectangularBarrier(height=2.5, width=1.0).mass == 1.0
+
+
+def test_stepper_survives_a_failed_step():
+    state = WavefunctionGrid(gaussian_wavepacket(X, x0=0.0, k0=0.0, sigma=1.0), (X,))
+    stepper = SplitOperator()
+    with pytest.raises(TypeError):
+        stepper.step(state, RectangularBarrier(height=1.0, width=1.0, mass="heavy"), 0.01)
+    stepper.step(state, WELL, 0.01)
+    assert norm(state) == pytest.approx(1.0)

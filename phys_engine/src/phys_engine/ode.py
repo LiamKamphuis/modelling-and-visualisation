@@ -12,7 +12,8 @@ def solve_rk4(
 ) -> tuple[np.ndarray, np.ndarray]:
     dt = (t_span[1] - t_span[0]) / n_steps
     t = np.linspace(t_span[0], t_span[1], n_steps + 1)
-    y = np.empty((n_steps + 1, *y0.shape))
+    dtype = np.result_type(y0, f(t[0], y0), np.float64)  # complex if either y0 or f is
+    y = np.empty((n_steps + 1, *y0.shape), dtype)
     y[0] = y0
     for i in range(n_steps):
         k1 = dt * f(t[i], y[i])
