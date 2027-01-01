@@ -27,7 +27,9 @@ class Wavefunction(NamedTuple):
 
 class DynamicalSystem(eqx.Module):
     @abstractmethod
-    def rhs(self, state: Any, t: Array) -> Any: ...
+    def func(self, state: Any, t: Array) -> Any:
+        """Right-hand side function of a differential equation."""
+        ...
 
 
 class HamiltonianSystem(DynamicalSystem):
@@ -59,7 +61,7 @@ class HamiltonianSystem(DynamicalSystem):
     def energy(self, state: PhaseSpaceState) -> Array:
         return self.kinetic_energy(state.p) + self.potential_energy(state.q)
 
-    def rhs(self, state: PhaseSpaceState, t: Array) -> PhaseSpaceState:
+    def func(self, state: PhaseSpaceState, t: Array) -> PhaseSpaceState:
         return PhaseSpaceState(q=self.velocity(state.p), p=self.force(state.q))
 
 

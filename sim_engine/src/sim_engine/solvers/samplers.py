@@ -28,8 +28,8 @@ class HybridMonteCarlo(Stepper):
     """
 
     stepper: Stepper
-    temperature: Array = parameter()
     n_inner: int = eqx.field(static=True)
+    temperature: Array = parameter()
     dt: Array = parameter(default=1.0, kw_only=True)
 
     def step(self, model: HamiltonianSystem, state: Chain, t: Array, key: Array) -> Chain:

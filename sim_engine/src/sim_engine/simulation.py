@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from operator import attrgetter
+from typing import Any, NamedTuple
 
 import equinox as eqx
 import jax
@@ -70,5 +71,56 @@ class Simulation:
         return jax.tree.map(np.asarray, frames)
 
 
+class Setup(NamedTuple):
+    model: Any
+    stepper: Stepper
+    state: Any
+
+
 def sweep(sim: Simulation, path: str, values: np.ndarray, n_steps: int, every: int = 1) -> dict[str, Any]:
-    raise NotImplementedError("sweep")
+    """
+    Sweep a single model or solver parameter in a simulation.
+
+    Parameters
+    ----------
+    sim: Simulation
+        The simulation to sweep.
+    path: str
+        The path to the parameter to sweep, starting from a
+        Simulation object field (i.e. model).
+    values: np.ndarray
+        The values of the parameter to sweep over.
+    n_steps: int
+        The number of steps to run the simulation for.
+    every: int
+        The number of steps between each frame.
+
+    Returns
+    -----------
+    dict[str, Any]
+        A dictionary of trajectories for each parameter value.
+
+    Notes
+    -----
+    To ensure the input sim object is unchanged, we make "copies" of the Simulation object
+    "setup" fields (model, stepper, state), find how to get to the attribute of the field
+    specified by the path, and then run the simulation with the given parameter value and seed key.
+    Seed keys are generated for each parameter value, thus any parameter requiring "randomness"
+    is truly generated with a random process.
+    ``vmap`` allows for this sweep to be parallelized, but needs a function to vectorize, so we
+    define the function ``run_one`` that does a single step of a normal for loop iterating over
+    the values in the input array.
+    """
+    if n_steps % every:
+        raise ValueError(f"n_steps = {n_steps} is not a multiple of every = {every}")
+    original = Setup(sim.model, sim.stepper, sim.state)
+
+    def run_one(value: Array, key: Array) -> dict[str, Any]:
+        """A single simulation run with a given parameter value and seed key."""
+        model, stepper, state = eqx.tree_at(attrgetter(path), original, value)
+        _, frames = advance(model, stepper, state, sim.t, sim.n_steps, key, sim.track, n_steps // every, every)
+        return frames
+
+    keys = jax.random.split(sim.key, len(values))
+    frames = eqx.filter_vmap(run_one)(jnp.asarray(values, dtype=float), keys)
+    return jax.tree.map(np.asarray, frames)

@@ -103,9 +103,9 @@ class RK4(Stepper):
         def shifted(k: Any, h: Array) -> Any:
             return jax.tree.map(lambda y, dy: y + h * dy, state, k)
 
-        k1 = model.rhs(state, t)
-        k2 = model.rhs(shifted(k1, dt / 2), t + dt / 2)
-        k3 = model.rhs(shifted(k2, dt / 2), t + dt / 2)
-        k4 = model.rhs(shifted(k3, dt), t + dt)
+        k1 = model.func(state, t)
+        k2 = model.func(shifted(k1, dt / 2), t + dt / 2)
+        k3 = model.func(shifted(k2, dt / 2), t + dt / 2)
+        k4 = model.func(shifted(k3, dt), t + dt)
         mean = jax.tree.map(lambda a, b, c, d: (a + 2 * b + 2 * c + d) / 6, k1, k2, k3, k4)
         return shifted(mean, dt)

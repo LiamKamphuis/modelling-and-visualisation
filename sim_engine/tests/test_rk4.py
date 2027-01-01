@@ -16,12 +16,12 @@ class Scalar(NamedTuple):
 
 
 class DecayingForced(DynamicalSystem):
-    def rhs(self, state, t):
+    def func(self, state, t):
         return Scalar(-2 * t * state.y)
 
 
 class Rotating(DynamicalSystem):
-    def rhs(self, state, t):
+    def func(self, state, t):
         return Scalar(-1j * state.y)
 
 

@@ -12,6 +12,7 @@ dependencies = ["numpy>=2.0", "scipy>=1.15", "matplotlib>=3.9", "jax>=0.12", "eq
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.9", "numba>=0.61"]
 gui = ["PySide6-Essentials>=6.10"]
+dashboard = ["dash>=4.5"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sim_engine"]
