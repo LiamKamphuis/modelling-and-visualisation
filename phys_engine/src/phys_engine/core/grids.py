@@ -8,6 +8,7 @@ from functools import cached_property
 
 import numpy as np
 from scipy.fft import dstn, fftfreq, fftn, idstn, ifftn
+from scipy.special import sph_harm_y_all
 
 
 @dataclass
@@ -31,7 +32,7 @@ class WavefunctionGrid(ABC):
     @property
     @abstractmethod
     def cell_volume(self) -> float | np.ndarray:
-        """Weight of each point in an integral, broadcastable against psi."""
+        """Volume elements per point in the grid space, necessary for integration, broadcastable against psi."""
 
     @property
     @abstractmethod
@@ -114,14 +115,16 @@ class RadialGrid(_UniformGrid):
 
     @cached_property
     def k_axes(self) -> tuple[np.ndarray, ...]:
-        """pi j / L for j = 1 to n: the sine waves that vanish at both ends."""
+        """pi j / L for j = 1 to n: sine waves vanish at both ends."""
         n, dr = len(self.axes[0]), self.spacing[0]
         return (np.pi * np.arange(1, n + 1) / ((n + 1) * dr),)
 
     def to_k_space(self, psi: np.ndarray) -> np.ndarray:
+        """Sine transform psi to k-space."""
         return dstn(psi, norm="ortho", type=1)
 
     def to_real_space(self, psi_k: np.ndarray) -> np.ndarray:
+        """Inverse sine transform psi_k from k-space."""
         return idstn(psi_k, norm="ortho", type=1)
 
 
@@ -131,7 +134,8 @@ def sphere_axes(l_max: int) -> tuple[np.ndarray, np.ndarray]:
     theta: arccos of the l_max + 1 nodes of ``np.polynomial.legendre.leggauss``.
     phi: 2 l_max + 2 even steps over [0, 2 pi), with ``endpoint=False``.
     """
-    raise NotImplementedError("sphere_axes")
+    nodes, _ = np.polynomial.legendre.leggauss(l_max + 1)
+    return np.arccos(nodes), np.linspace(0, 2 * np.pi, 2 * l_max + 2, endpoint=False)
 
 
 class SphereGrid(WavefunctionGrid):
@@ -141,25 +145,35 @@ class SphereGrid(WavefunctionGrid):
     Negative m uses negative indices: c[4, -3] is l = 4, m = -3.
     """
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        theta, phi = self.axes
+        expected_theta, expected_phi = sphere_axes(len(theta) - 1)
+        if len(phi) != len(expected_phi) or not np.allclose(phi, expected_phi) or not np.allclose(theta, expected_theta):
+            raise ValueError("SphereGrid axes must come from sphere_axes(l_max)")
+
     @cached_property
     def harmonics(self) -> np.ndarray:
         """Y[l, m, i, j] at (theta_i, phi_j), from ``scipy.special.sph_harm_y_all``."""
-        raise NotImplementedError("SphereGrid.harmonics")
+        l_max = len(self.axes[0]) - 1
+        return sph_harm_y_all(l_max, l_max, self.axes[0][:, None], self.axes[1][None, :])
 
     @cached_property
     def cell_volume(self) -> np.ndarray:
         """Area of each cell, shape (n_theta, 1): leggauss weight * dphi."""
-        raise NotImplementedError("SphereGrid.cell_volume")
+        _, weights = np.polynomial.legendre.leggauss(len(self.axes[0]))
+        return weights[:, None] * (self.axes[1][1] - self.axes[1][0])
 
     @cached_property
     def k_squared(self) -> np.ndarray:
         """l(l+1), shape (l_max + 1, 1)."""
-        raise NotImplementedError("SphereGrid.k_squared")
+        l = np.arange(len(self.axes[0]))[:, None]
+        return l * (l + 1)
 
     def to_k_space(self, psi: np.ndarray) -> np.ndarray:
         """c[l, m] = integral of conj(Y_lm) psi over the sphere."""
-        raise NotImplementedError("SphereGrid.to_k_space")
+        return np.einsum("lmij,ij->lm", self.harmonics.conj(), psi * self.cell_volume)
 
     def to_real_space(self, psi_k: np.ndarray) -> np.ndarray:
         """Sum of c[l, m] Y_lm."""
-        raise NotImplementedError("SphereGrid.to_real_space")
+        return np.einsum("lmij,lm->ij", self.harmonics, psi_k)

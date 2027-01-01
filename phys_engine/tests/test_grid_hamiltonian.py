@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.sparse.linalg import eigsh
 
-from phys_engine.core import GridHamiltonian, PeriodicGrid, SphereGrid
+from phys_engine.core import GridHamiltonian, PeriodicGrid, SphereGrid, sphere_axes
 from phys_engine.observables.quantum import energy_expectation
 from phys_engine.systems.quantum import HarmonicWell, gaussian_wavepacket
 
@@ -31,6 +31,6 @@ def test_eigsh_finds_oscillator_levels():
 
 
 def test_sphere_is_refused_by_the_linear_operator():
-    grid = SphereGrid(np.zeros((3, 4), dtype=np.complex128), (np.zeros(3), np.zeros(4)))
+    grid = SphereGrid(np.zeros((3, 6), dtype=np.complex128), sphere_axes(2))
     with pytest.raises(TypeError):
         GridHamiltonian(WELL, grid).as_linear_operator()

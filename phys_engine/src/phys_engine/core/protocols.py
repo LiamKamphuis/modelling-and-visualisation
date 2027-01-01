@@ -1,4 +1,4 @@
-"""Structural contracts. A class satisfies one by having the methods, not by inheriting."""
+"""Structural contracts. A class satisfies one by having the methods."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import numpy as np
 
 
 class SeparableHamiltonian(Protocol):
-    """H(q, p) = T(p) + V(q), with q and p of shape (N, d)."""
+    """Any system where H(q, p) = T(p) + V(q), with q and p of shape (N, d)."""
 
     @property
     def mass(self) -> np.ndarray:
@@ -20,16 +20,16 @@ class SeparableHamiltonian(Protocol):
     def potential_energy(self, q: np.ndarray) -> float: ...
 
     def velocity(self, p: np.ndarray) -> np.ndarray:
-        """dq/dt = dT/dp."""
+        """In the form of a differential of the kinetic energy with respect to momentum."""
         ...
 
     def force(self, q: np.ndarray) -> np.ndarray:
-        """dp/dt = -dV/dq."""
+        """In the form of a differential of the potential energy with respect to position."""
         ...
 
 
 class WavefunctionSystem(Protocol):
-    """H = -hbar^2 / (2 m) * laplacian + V(x).
+    """Quantum systems obeying the Schrodinger equation.
 
     Units: hbar = 1 throughout
     """
