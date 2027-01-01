@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sim-engine"
+version = "0.1.0"
+description = "Modular physics and statistical simulation engine"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "scipy>=1.15", "matplotlib>=3.9", "jax>=0.12", "equinox>=0.13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.9", "numba>=0.61"]
+gui = ["PySide6-Essentials>=6.10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sim_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E741"]  # l is the angular momentum quantum number

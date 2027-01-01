@@ -1,15 +1,14 @@
 """Fourteen pendulums, identical except for their energy, released together.
 
-Uses phys_engine's runner, recorder and VelocityVerlet unchanged: the pendulum below is a new
-system that fits the SeparableHamiltonian protocol.
+Uses sim_engine unchanged: the pendulum below is a new HamiltonianSystem.
 
     python pendulum_phase_space.py             # play in a window
     python pendulum_phase_space.py out.gif     # save instead (.mp4 also works if ffmpeg is installed)
 """
 
 import sys
-from dataclasses import dataclass
 
+import jax.numpy as jnp
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
@@ -17,28 +16,16 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgba_array
 from scipy.special import ellipk
 
-from phys_engine.core.state import PhaseSpaceState, TrajectoryBuffer
-from phys_engine.integrators.symplectic import VelocityVerlet
-from phys_engine.runner import TrajectoryRecorder, run
+from sim_engine import Simulation
+from sim_engine.models import HamiltonianSystem, PhaseSpaceState
+from sim_engine.solvers import VelocityVerlet
 
 
-@dataclass(frozen=True)
-class Pendulum:
+class Pendulum(HamiltonianSystem):
     """q is the angle from hanging straight down, p the angular momentum. m = g = length = 1."""
 
-    mass: np.ndarray
-
-    def kinetic_energy(self, p):
-        return float(np.sum(p**2 / (2 * self.mass)))
-
     def potential_energy(self, q):
-        return float(np.sum(1 - np.cos(q)))
-
-    def velocity(self, p):
-        return p / self.mass
-
-    def force(self, q):
-        return -np.sin(q)
+        return jnp.sum(1 - jnp.cos(q))
 
 
 # ---------------------------------------------------------------- simulate
@@ -50,11 +37,11 @@ E_TOP = 2.0  # energy needed to balance upside down: the separatrix
 
 energies = np.array([0.1, 0.3, 0.5, 0.75, 1.0, 1.25, 1.5, 1.7, 1.85, 1.95, 2.1, 2.4, 2.8, 3.3])
 state = PhaseSpaceState(q=np.zeros((len(energies), 1)), p=np.sqrt(2 * energies)[:, None])
-buffer = TrajectoryBuffer.allocate(state, n_frames=N_STEPS + 1)
-run(state, Pendulum(mass=np.array([[1.0]])), VelocityVerlet(), DT, N_STEPS, [TrajectoryRecorder(buffer, every=1)])
+frames = Simulation(Pendulum(), VelocityVerlet(DT), state, {"state": lambda model, state: state}).run(N_STEPS)
+times = frames["t"]
 
-angle = buffer.frames("q")[:, :, 0]  # (time, pendulum), keeps growing for the ones that go over
-p = buffer.frames("p")[:, :, 0]
+angle = frames["state"].q[:, :, 0]  # (time, pendulum), keeps growing for the ones that go over
+p = frames["state"].p[:, :, 0]
 q = (angle + np.pi) % (2 * np.pi) - np.pi  # wrapped to [-pi, pi) for drawing
 
 
@@ -63,7 +50,7 @@ def measured_period(i):
     target = 2 * np.pi if energies[i] > E_TOP else 0.0
     x = angle[:, i] - target
     k = np.flatnonzero((x[1:-1] < 0) & (x[2:] >= 0))[0] + 1
-    return buffer.times[k] - x[k] * DT / (x[k + 1] - x[k])
+    return times[k] - x[k] * DT / (x[k + 1] - x[k])
 
 
 def exact_period(e):
@@ -135,7 +122,7 @@ def draw(frame):
     tips = np.column_stack([np.sin(q[now]), -np.cos(q[now])])
     rods.set_segments([[(0, 0), tip] for tip in tips])
     bobs.set_offsets(tips)
-    clock.set_text(f"t = {buffer.times[now]:.1f}")
+    clock.set_text(f"t = {times[now]:.1f}")
     return [*trails, dots, rods, bobs, clock]
 
 

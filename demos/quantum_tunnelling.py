@@ -13,11 +13,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 
-from phys_engine.core.grids import PeriodicGrid
-from phys_engine.core.state import TrajectoryBuffer
-from phys_engine.integrators.quantum import SplitOperator
-from phys_engine.runner import TrajectoryRecorder, run
-from phys_engine.systems.quantum import RectangularBarrier, gaussian_wavepacket
+from sim_engine import Simulation
+from sim_engine.models import RectangularBarrier, Wavefunction, gaussian_wavepacket
+from sim_engine.solvers import SplitOperator
+from sim_engine.spaces import PeriodicGrid
 
 # ---------------------------------------------------------------- simulate
 DT = 0.005
@@ -28,12 +27,12 @@ X0, K0, SIGMA = -20.0, 2.0, 3.0
 # Offset by half a cell so that a whole number of cells fits the barrier exactly.
 dx = 0.05
 x = -50 + dx * (np.arange(2000) + 0.5)
-barrier = RectangularBarrier(mass=1.0, height=2.5, width=1.0)
-state = PeriodicGrid(gaussian_wavepacket(x, X0, K0, SIGMA), (x,))
-buffer = TrajectoryBuffer.allocate(state, n_frames=N_STEPS // EVERY + 1)
-run(state, barrier, SplitOperator(), DT, N_STEPS, [TrajectoryRecorder(buffer, EVERY)])
+barrier = RectangularBarrier(PeriodicGrid(x), height=2.5, width=1.0)
+packet = Wavefunction(gaussian_wavepacket(x, X0, K0, SIGMA))
+sim = Simulation(barrier, SplitOperator(DT), packet, {"density": lambda model, state: abs(state.psi) ** 2})
+frames = sim.run(N_STEPS, every=EVERY)
 
-density = np.abs(buffer.frames("psi")) ** 2  # (time, x)
+times, density = frames["t"], frames["density"]  # density: (time, x)
 beyond = density[:, x > barrier.width / 2].sum(axis=1) * dx
 
 
@@ -71,7 +70,7 @@ space.set_title("A wavepacket hits a barrier taller than its energy")
 
 share.axhline(exact, color=INK, lw=1.2, ls="--")
 share.text(0.2, exact + 0.015, f"Exact: {exact:.1%}", va="bottom")
-share.set(xlabel="Time t", ylabel="Probability", xlim=(0, buffer.times[-1]), ylim=(0, 1.3 * max(exact, beyond.max())))
+share.set(xlabel="Time t", ylabel="Probability", xlim=(0, times[-1]), ylim=(0, 1.3 * max(exact, beyond.max())))
 share.set_title("Chance of finding the particle beyond the barrier")
 
 # ---------------------------------------------------------------- draw what moves
@@ -88,9 +87,9 @@ fig.set_layout_engine("none")  # nothing moves the axes now, so don't redo the l
 def draw(frame):
     wave.set_ydata(density[frame])
     fill.set_data(x, density[frame], 0)
-    history.set_data(buffer.times[: frame + 1], beyond[: frame + 1])
-    now.set_data([buffer.times[frame]], [beyond[frame]])
-    clock.set_text(f"t = {buffer.times[frame]:.1f}")
+    history.set_data(times[: frame + 1], beyond[: frame + 1])
+    now.set_data([times[frame]], [beyond[frame]])
+    clock.set_text(f"t = {times[frame]:.1f}")
     return [wave, fill, history, now, clock]
 
 
